@@ -384,5 +384,16 @@ iniciar();
 abrirDB().then(cargar).then(async function () { for (var i = 0; i < DIAS.length; i++) { var d = DIAS[i], o = CAMPOS_LM.oficial(d.campo); if (o && o !== d.campo) { var nid = idDia(d.fecha, o), ya = DIAS.filter(function (x) { return x.id === nid && x !== d; })[0]; await borrar(d.id); if (!ya) { d.campo = o; d.id = nid; await poner(d); } } } await cargar(); dibujar(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
 </script>
+<script src="nube-envio.js"></script>
+<script>
+// Envío automático a la nube: los resúmenes semanales pendientes se depositan solos cuando hay señal
+NUBE_ENVIO.programar(async function () {
+  await cargar();
+  var a = construirArchivo(false);
+  if (!a) { NUBE_ENVIO.estado('Todo enviado a la nube'); return; }
+  for (var i = 0; i < a.lista.length; i++) { NUBE_ENVIO.estado('Enviando ' + (i + 1) + ' de ' + a.lista.length); await NUBE_ENVIO.enviar('operativo', [aFormatoSistema(a.lista[i])]); }
+  await marcar(a.lista); NUBE_ENVIO.estado('Enviado a la nube (' + a.lista.length + ')');
+});
+</script>
 </body>
 </html>
