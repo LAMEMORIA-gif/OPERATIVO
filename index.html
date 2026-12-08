@@ -389,10 +389,13 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 // Envío automático a la nube: los resúmenes semanales pendientes se depositan solos cuando hay señal
 NUBE_ENVIO.programar(async function () {
   await cargar();
-  var a = construirArchivo(false);
+  var pd = function (d) { return !d.enNube && !(d.exportado && Date.now() - (d.tsExportado || 0) > 2592e5); };
+  var lp = semanas().filter(function (s) { return s.dias.some(pd); });
+  var a = lp.length ? construirArchivo(false, lp) : null;
   if (!a) { NUBE_ENVIO.estado('Todo enviado a la nube'); return; }
   for (var i = 0; i < a.lista.length; i++) { NUBE_ENVIO.estado('Enviando ' + (i + 1) + ' de ' + a.lista.length); await NUBE_ENVIO.enviar('operativo', [aFormatoSistema(a.lista[i])]); }
-  await marcar(a.lista); NUBE_ENVIO.estado('Enviado a la nube (' + a.lista.length + ')');
+  for (var i = 0; i < a.lista.length; i++) for (var j = 0; j < a.lista[i].dias.length; j++) { var d = a.lista[i].dias[j]; d.enNube = true; d.exportado = true; d.tsExportado = Date.now(); await poner(d); }
+  await cargar(); dibujar(); NUBE_ENVIO.estado('Enviado a la nube (' + a.lista.length + ')');
 });
 </script>
 </body>
