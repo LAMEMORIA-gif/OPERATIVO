@@ -278,7 +278,7 @@ function verSemana(key) {
 function val(k) { var i = document.querySelector('[data-k="' + k + '"]'); return Math.max(0, +i.value || 0); }
 function indicadores() { var v = {}; CLAVES.forEach(function (k) { v[k] = val(k); }); var d = derivar(v);
   $('#ind').innerHTML = '<span>Rondines: ' + pc(d.pctRondines) + '</span><span>Accesos: ' + pc(d.pctAccesos) + '</span><span>Bitácoras: ' + pc(d.pctBitacoras) + '</span><span>Riesgo del día: ' + d.puntuacionRiesgo.toFixed(1) + ' · ' + d.nivel + '</span>'; }
-function infoSemana() { var f = $('#fFecha').value; if (!f) { $('#fSemana').textContent = ''; return; } var q = semISO(deISO(f)), ini = lunesDe(deISO(f)); $('#fSemana').textContent = 'Semana ' + q.sem + ' de ' + q.anio + ' (' + fmtF(iso(ini)) + ' al ' + fmtF(iso(new Date(ini.getTime() + 6 * DIA))) + ')'; }
+function infoSemana() { var f = $('#fFecha').value; if (!f) { $('#fSemana').textContent = ''; return; } var q = semISO(deISO(f)), ini = lunesDe(deISO(f)); $('#fSemana').textContent = 'Semana ' + semEmp(ini) + ' de ' + ini.getFullYear() + ' (' + fmtF(iso(ini)) + ' al ' + fmtF(iso(new Date(ini.getTime() + 6 * DIA))) + ')'; }
 function pintar(r) { CLAVES.forEach(function (k) { document.querySelector('[data-k="' + k + '"]').value = r && r.v[k] != null ? r.v[k] : 0; }); $('#fObs').value = r ? (r.obs || '') : ''; indicadores(); }
 function revisarExiste() {
   infoSemana(); var f = $('#fFecha').value, c = $('#fCampo').value, e = DIAS.filter(function (x) { return x.id === idDia(f, c); })[0];
